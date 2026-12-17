@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>تحدّي الخلايا | التقنية الرقمية</title>
+<meta name="claude:search" content="لعبة مسابقات تفاعلية بالعربية اسمها تحدّي الخلايا لمادة التقنية الرقمية. شبكة من 25 حرفًا عربيًا وفصل واحد يُختار من ستة فصول من 1/1 إلى 1/6 لتوزيع طالباته عشوائيًا على فريقين متنافسين: الأزرق أفقيًا والبنفسجي عموديًا، بتصميم كحلي.">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+tailwind.config={theme:{extend:{fontFamily:{cairo:['Cairo','sans-serif']},colors:{
+orange:{50:'#eaf6ff',100:'#d0ebff',200:'#a6d9ff',300:'#6cc2ff',400:'#38aaff',500:'#1fa2ff',600:'#0b84e6',700:'#0a66b8',800:'#0b4d8c',900:'#0b3a66',950:'#06203d'},
+emerald:{50:'#f5eeff',100:'#ead9ff',200:'#d8b8ff',300:'#c08bff',400:'#ab63ff',500:'#9b4dff',600:'#7f2fe6',700:'#6623b8',800:'#4d1b8c',900:'#34146b',950:'#1e0a42'}}}}};
+</script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+:root{color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{font-family:'Cairo',sans-serif;background-color:#070c24;color:#f8fafc;overflow-x:hidden;min-height:100dvh;line-height:1.75;
+background-image:radial-gradient(circle at 50% 0%,rgba(31,162,255,.18) 0%,transparent 55%),radial-gradient(circle at 90% 50%,rgba(31,162,255,.12) 0%,transparent 45%),radial-gradient(circle at 10% 50%,rgba(155,77,255,.16) 0%,transparent 45%),linear-gradient(180deg,#070c24 0%,#0a1130 50%,#060a1c 100%)}
+.studio-grid-bg{background-size:48px 48px;background-image:linear-gradient(to right,rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.025) 1px,transparent 1px)}
+.tv-panel{background:linear-gradient(145deg,rgba(20,32,84,.9),rgba(10,17,48,.95));backdrop-filter:blur(14px);border:1px solid rgba(166,217,255,.16);box-shadow:0 20px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1)}
+.title-glow{color:#ffffff;line-height:1.4;margin-bottom:1rem;text-shadow:0 0 22px rgba(56,170,255,.45),0 0 42px rgba(155,77,255,.32),0 4px 12px rgba(0,0,0,.85)}
+.quiz-cell{position:relative;background:linear-gradient(145deg,#1b2a6a 0%,#10183f 100%);border:2px solid rgba(166,217,255,.25);box-shadow:0 8px 18px rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.14),inset 0 -3px 6px rgba(0,0,0,.45);transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .25s,border-color .25s,background .3s;cursor:pointer}
+.quiz-cell:hover:not(.cell-claimed){transform:translateY(-3px) scale(1.03);border-color:#7dd3fc;box-shadow:0 12px 26px rgba(56,189,248,.28),0 0 18px rgba(155,77,255,.3),inset 0 2px 4px rgba(255,255,255,.25)}
+.quiz-cell:active:not(.cell-claimed){transform:scale(.96)}
+.quiz-cell.cell-active{border-color:#d8b8ff!important;box-shadow:0 0 28px rgba(155,77,255,.75),0 0 18px rgba(31,162,255,.55),inset 0 0 14px rgba(216,184,255,.35)!important;transform:scale(1.06);z-index:10}
+.quiz-cell.cell-orange{background:linear-gradient(145deg,#5bbcff 0%,#1fa2ff 65%,#0b6fcf 100%);border-color:#bfe3ff;box-shadow:0 8px 22px rgba(31,162,255,.45),inset 0 2px 4px rgba(255,255,255,.4),inset 0 -3px 6px rgba(8,48,107,.5);color:#fff}
+.quiz-cell.cell-green{background:linear-gradient(145deg,#c08bff 0%,#9b4dff 65%,#6a1fd0 100%);border-color:#e4cfff;box-shadow:0 8px 22px rgba(155,77,255,.45),inset 0 2px 4px rgba(255,255,255,.4),inset 0 -3px 6px rgba(46,10,99,.5);color:#fff}
+@keyframes pop{0%{transform:scale(.85)}55%{transform:scale(1.13)}100%{transform:scale(1)}}.animate-capture{animation:pop .45s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes win{0%,100%{transform:scale(1.03);box-shadow:0 0 22px #38aaff,0 0 38px #9b4dff,inset 0 0 12px #fff;border-color:#e0f2fe}50%{transform:scale(1.09);box-shadow:0 0 34px #9b4dff,0 0 56px #1fa2ff,inset 0 0 18px #fff;border-color:#fff}}
+.winning-cell{animation:win 1.1s infinite ease-in-out!important;z-index:15}
+@keyframes up{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}.screen-enter{animation:up .4s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}.animate-float{animation:fl 3.4s ease-in-out infinite}
+.btn-tv{transition:all .2s cubic-bezier(.34,1.56,.64,1);box-shadow:0 6px 20px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.25)}
+.btn-tv:hover{transform:translateY(-2px);filter:brightness(1.08)}.btn-tv:active{transform:translateY(1px) scale(.97)}
+.opt-correct{background-color:rgba(16,185,129,.22)!important;border-color:#34d399!important;color:#ecfdf5!important;box-shadow:0 0 18px rgba(16,185,129,.35)!important}
+.opt-wrong{background-color:rgba(244,63,94,.22)!important;border-color:#fb7185!important;color:#fff1f2!important;box-shadow:0 0 18px rgba(244,63,94,.35)!important}
+[hidden]{display:none!important}
+</style>
+</head>
+<body class="studio-grid-bg flex flex-col justify-between">
+
+<canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 hidden"></canvas>
+<div id="toast-banner" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 -translate-y-4">
+  <div class="px-6 py-3 rounded-2xl bg-slate-900/95 border border-sky-400/60 text-sky-200 font-bold text-sm sm:text-base shadow-2xl"><span id="toast-text"></span></div>
+</div>
+
+<!-- الشاشة 1: البداية -->
+<section id="screen-start" class="min-h-dvh flex flex-col items-center justify-center p-4 sm:p-8 relative">
+  <div class="w-full max-w-3xl flex items-center justify-end mb-3 z-20">
+    <button onclick="toggleSound()" class="sound-toggle-btn tv-panel px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold text-slate-100 cursor-pointer">الصوت مفعّل</button>
+  </div>
+
+  <div class="max-w-3xl w-full text-center space-y-5 screen-enter z-10 my-auto">
+    <div class="inline-flex px-5 py-2 rounded-full bg-sky-500/15 border border-sky-400/45 text-sky-200 text-xs sm:text-sm font-extrabold">
+      إعداد الطالبة: الما علي عسيري • ١/١
+    </div>
+
+    <div class="block text-xs sm:text-sm text-violet-200 font-bold">
+      مسابقة التقنية الرقمية التفاعلية • أول ثانوي (١-١)
+    </div>
+
+    <div class="flex justify-center items-center gap-3 animate-float">
+      <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-orange-400 to-orange-600 border-2 border-orange-200 text-white flex items-center justify-center text-xl sm:text-2xl font-black rotate-3">أ</div>
+      <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-sky-500/30 to-violet-600/30 border-2 border-sky-300 flex items-center justify-center text-2xl sm:text-3xl font-black text-sky-200 -rotate-2">ح</div>
+      <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 border-2 border-emerald-200 text-white flex items-center justify-center text-xl sm:text-2xl font-black rotate-3">د</div>
+    </div>
+
+    <div class="space-y-2">
+      <h1 class="title-glow text-3xl sm:text-5xl font-black">تحدّي الخلايا</h1>
+      <p class="mt-3 text-sm sm:text-base text-slate-100 max-w-xl mx-auto font-medium leading-loose">تحدٍ داخل الفصل على شبكة من ٢٥ حرفًا؛ يتنافس فريقان من طالبات الفصل نفسه، وتبدأ إجابة كل سؤال تقني بحرف الخلية.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto text-right">
+      <div class="tv-panel rounded-3xl p-4 sm:p-5 border-r-4 border-r-orange-500 space-y-1">
+        <h3 class="text-base sm:text-lg font-extrabold text-orange-300">الفريق الأزرق</h3>
+        <p class="text-slate-100 text-xs sm:text-sm leading-relaxed">يفوز بتوصيل مسار متصل من <strong class="text-white">٥ خلايا أفقيًا</strong> (من اليمين إلى اليسار).</p>
+      </div>
+      <div class="tv-panel rounded-3xl p-4 sm:p-5 border-r-4 border-r-emerald-500 space-y-1">
+        <h3 class="text-base sm:text-lg font-extrabold text-emerald-300">الفريق البنفسجي</h3>
+        <p class="text-slate-100 text-xs sm:text-sm leading-relaxed">يفوز بتوصيل مسار متصل من <strong class="text-white">٥ خلايا عموديًا</strong> (من الأعلى إلى الأسفل).</p>
+      </div>
+    </div>
+
+    <button onclick="goToGuideScreen()" class="btn-tv px-10 py-4 rounded-3xl bg-gradient-to-l from-sky-400 via-blue-500 to-violet-500 text-white font-black text-lg sm:text-xl cursor-pointer">ابدأ اللعبة</button>
+  </div>
+</section>
+
+<!-- الشاشة 1.5: شرح اللعبة (بعد الصفحة الرئيسية وقبل الفصول) -->
+<section id="screen-guide" class="hidden min-h-dvh flex flex-col items-center justify-center p-4 sm:p-8">
+  <div class="max-w-4xl w-full space-y-6 screen-enter">
+    <div class="flex items-center justify-between gap-2">
+      <button onclick="showScreen('screen-start')" class="tv-panel px-4 py-2.5 rounded-2xl text-slate-100 hover:text-white text-xs sm:text-sm font-bold cursor-pointer">العودة للرئيسية</button>
+      <h2 class="text-xl sm:text-3xl font-black text-white text-center">شرح طريقة اللعب</h2>
+      <button onclick="toggleSound()" class="sound-toggle-btn tv-panel px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-slate-100 cursor-pointer">الصوت مفعّل</button>
+    </div>
+
+    <div class="tv-panel rounded-3xl p-5 sm:p-7 border border-sky-400/35 space-y-5">
+      <p class="text-sm sm:text-base text-slate-100 leading-relaxed">
+        تُقام المسابقة داخل فصل واحد من فصول أول ثانوي (١/١ إلى ١/٦)، حيث تُقسَّم طالبات الفصل الحاضرات عشوائيًا بالتساوي بين <strong>الفريق الأزرق</strong> و<strong>الفريق البنفسجي</strong>.
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-right">
+        <div class="rounded-2xl p-4 bg-slate-900/75 border border-sky-400/30 space-y-1.5">
+          <h3 class="text-base font-black text-sky-300">١. اختيار الخلية والسؤال</h3>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">تختار الطالبة حرفًا من الشبكة (٢٥ حرفًا) في منهج التقنية الرقمية ١-١، وتكون الإجابة في الأسئلة المقالية والاختيارية بادئة بحرف الخلية.</p>
+        </div>
+        <div class="rounded-2xl p-4 bg-slate-900/75 border border-violet-400/30 space-y-1.5">
+          <h3 class="text-base font-black text-violet-300">٢. أنواع الأسئلة والمؤقت</h3>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">تتنوع الأسئلة بين مقالي، وصح وخطأ، واختيار من متعدد مع مؤقت ٣٠ ثانية، ويظهر التصحيح عند الخطأ في أسئلة الصح والخطأ.</p>
+        </div>
+        <div class="rounded-2xl p-4 bg-slate-900/75 border border-sky-400/30 space-y-1.5">
+          <h3 class="text-base font-black text-orange-300">٣. فوز الفريق الأزرق</h3>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">يستولي على الخلية عند الإجابة الصحيحة، ويفوز عند تكوين مسار متصل من اليمين إلى اليسار.</p>
+        </div>
+        <div class="rounded-2xl p-4 bg-slate-900/75 border border-violet-400/30 space-y-1.5">
+          <h3 class="text-base font-black text-emerald-300">٤. فوز الفريق البنفسجي</h3>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">يستولي على الخلية عند الإجابة الصحيحة، ويفوز عند تكوين مسار متصل من الأعلى إلى الأسفل.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-center">
+      <button onclick="goToSetupScreen()" class="btn-tv px-10 py-4 rounded-3xl bg-gradient-to-l from-sky-400 via-blue-500 to-violet-500 text-white font-black text-lg sm:text-xl cursor-pointer">التالي: اختيار الفصل وتوزيع الطالبات</button>
+    </div>
+  </div>
+</section>
+
+<!-- الشاشة 2: اختيار الفصل وتوزيع طالباته -->
+<section id="screen-setup" class="hidden min-h-dvh flex flex-col items-center justify-center p-4 sm:p-8">
+  <div class="max-w-5xl w-full space-y-6 screen-enter">
+    <div class="flex items-center justify-between gap-2">
+      <button onclick="goToGuideScreen()" class="tv-panel px-4 py-2.5 rounded-2xl text-slate-100 hover:text-white text-xs sm:text-sm font-bold cursor-pointer">العودة للشرح</button>
+      <h2 class="text-xl sm:text-3xl font-black text-white text-center leading-snug">اختيار الفصل وتوزيع الطالبات</h2>
+      <button onclick="toggleSound()" class="sound-toggle-btn tv-panel px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-slate-100 cursor-pointer">الصوت مفعّل</button>
+    </div>
+
+    <div class="tv-panel rounded-3xl p-5 sm:p-7 border border-sky-400/35 space-y-5">
+      <div class="text-center space-y-1">
+        <h3 class="text-lg sm:text-2xl font-black text-sky-200">اختاري الفصل الذي سيلعب التحدّي</h3>
+        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">كل فصل يلعب لحاله: افتحي قائمة الفصل لحذف الغائبات والضغط على <strong class="text-sky-300">«بدء التوزيع»</strong> لتقسيم طالبات الفصل عشوائيًا بالتساوي بين الفريق الأزرق والفريق البنفسجي.</p>
+      </div>
+
+      <div id="pick-class-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-3"></div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-slate-700/70">
+        <div class="text-xs sm:text-sm text-slate-200 font-bold">
+          الفصل المختار: <span id="selected-class-label" class="text-sky-300 font-black" dir="ltr">1/1</span>
+          <span class="mx-2 text-slate-500">|</span>
+          <span id="selected-class-summary" class="text-violet-200">جاهز لتوزيع الطالبات</span>
+        </div>
+        <button type="button" onclick="openRosterModal()" class="btn-tv w-full sm:w-auto px-6 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-sky-400/50 text-sky-200 font-extrabold text-sm sm:text-base cursor-pointer">
+          إدارة الطالبات وبدء التوزيع
+        </button>
+      </div>
+
+      <div id="setup-teams-preview" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+        <div class="rounded-2xl p-4 bg-sky-950/45 border border-sky-400/35 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-sky-300 text-sm sm:text-base">الفريق الأزرق (مسار أفقي)</span>
+            <span id="preview-blue-count" class="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 font-bold">0 طالبة</span>
+          </div>
+          <p id="preview-blue-names" class="text-xs sm:text-sm text-slate-100 leading-relaxed">اضغطي «إدارة الطالبات وبدء التوزيع» لتوزيع طالبات الفصل.</p>
+        </div>
+        <div class="rounded-2xl p-4 bg-violet-950/45 border border-violet-400/35 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-violet-300 text-sm sm:text-base">الفريق البنفسجي (مسار عمودي)</span>
+            <span id="preview-purple-count" class="text-xs px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-200 font-bold">0 طالبة</span>
+          </div>
+          <p id="preview-purple-names" class="text-xs sm:text-sm text-slate-100 leading-relaxed">اضغطي «إدارة الطالبات وبدء التوزيع» لتوزيع طالبات الفصل.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-center">
+      <button onclick="startNewGame()" class="btn-tv w-full sm:w-auto px-12 py-4 rounded-3xl bg-gradient-to-l from-sky-400 via-blue-500 to-violet-500 text-white font-black text-lg sm:text-2xl cursor-pointer">انطلاق التحدّي</button>
+    </div>
+  </div>
+</section>
+
+<!-- نافذة إدارة الفصل وتوزيع الطالبات -->
+<div id="roster-modal" class="fixed inset-0 z-40 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+  <div class="tv-panel w-full max-w-4xl rounded-3xl border-2 border-sky-400/40 overflow-hidden screen-enter flex flex-col max-h-[92dvh]">
+    <div class="bg-slate-900/95 px-5 sm:px-7 py-4 border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h3 class="text-lg sm:text-2xl font-black text-white">طالبات فصل <span id="roster-modal-cls" class="text-sky-300" dir="ltr">1/1</span></h3>
+        <p class="text-xs sm:text-sm text-slate-300 font-semibold leading-relaxed">احذفي اسم الطالبة الغائبة ثم اضغطي «بدء التوزيع» لتقسيم الحاضرات عشوائيًا بالتساوي بين الأزرق والبنفسجي</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="resetCurrentRoster()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold cursor-pointer">استعادة الكل</button>
+        <button type="button" onclick="closeRosterModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold cursor-pointer">إغلاق</button>
+      </div>
+    </div>
+
+    <div class="p-4 sm:p-6 overflow-y-auto space-y-6">
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="text-sm sm:text-base font-extrabold text-sky-200">قائمة الطالبات الحاضرات (<span id="roster-count">0</span>)</h4>
+          <span class="text-xs text-slate-300">اضغطي على زر الحذف لإبعاد الغائبة</span>
+        </div>
+        <div id="roster-students-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-56 overflow-y-auto p-3 rounded-2xl bg-slate-950/70 border border-slate-800"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button type="button" onclick="distributeRosterStudents()" class="btn-tv px-8 py-3 rounded-2xl bg-gradient-to-l from-sky-400 via-blue-500 to-violet-500 text-white font-black text-base sm:text-lg cursor-pointer">بدء التوزيع</button>
+        <button type="button" onclick="closeRosterModal()" class="btn-tv px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-extrabold text-sm sm:text-base border border-slate-600 cursor-pointer">اعتماد والعودة</button>
+      </div>
+
+      <div id="roster-distribution-box" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+        <div class="rounded-2xl p-4 bg-sky-950/45 border border-sky-400/40 space-y-2.5">
+          <div class="flex items-center justify-between border-b border-sky-400/25 pb-2">
+            <h5 class="font-black text-sky-300 text-base">الفريق الأزرق</h5>
+            <span id="dist-count-blue" class="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 font-bold">0 طالبة</span>
+          </div>
+          <ul id="dist-list-blue" class="space-y-1.5 text-xs sm:text-sm text-slate-100 font-bold"></ul>
+        </div>
+
+        <div class="rounded-2xl p-4 bg-violet-950/45 border border-violet-400/40 space-y-2.5">
+          <div class="flex items-center justify-between border-b border-violet-400/25 pb-2">
+            <h5 class="font-black text-violet-300 text-base">الفريق البنفسجي</h5>
+            <span id="dist-count-purple" class="text-xs px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-200 font-bold">0 طالبة</span>
+          </div>
+          <ul id="dist-list-purple" class="space-y-1.5 text-xs sm:text-sm text-slate-100 font-bold"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- الشاشة 3: اللعبة -->
+<section id="screen-game" class="hidden min-h-dvh flex flex-col justify-between p-3 sm:p-5 lg:p-6 max-w-7xl mx-auto w-full gap-3 sm:gap-4">
+  <header class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+    <div id="hud-orange" onclick="setSuggestedTurn('orange')" class="lg:col-span-4 tv-panel rounded-2xl sm:rounded-3xl p-3 sm:p-4 border-2 border-orange-500/60 flex flex-col justify-between gap-2 cursor-pointer transition-all">
+      <div class="flex items-start justify-between gap-2">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap"><span class="w-3 h-3 rounded-full bg-orange-500"></span><h2 class="text-base sm:text-xl font-black text-orange-300">الفريق الأزرق</h2>
+          <span id="turn-badge-orange" class="text-xs px-2.5 py-0.5 rounded-full bg-sky-400 text-slate-950 font-black">الدور الحالي</span></div>
+          <p id="hud-orange-players" class="text-slate-100 font-extrabold text-xs sm:text-sm"></p>
+          <p class="text-xs text-sky-200/90 font-semibold">الهدف: توصيل أفقي (يمين إلى يسار)</p>
+        </div>
+        <div class="text-center bg-orange-500/20 border border-orange-400/40 rounded-2xl px-3.5 py-2 min-w-[68px]"><span id="score-orange" class="block text-2xl sm:text-3xl font-black text-orange-300 leading-none">0</span><span class="text-[11px] text-orange-100 font-bold">خلية</span></div>
+      </div>
+      <div id="hud-orange-roster" class="text-xs text-slate-100 bg-slate-950/55 border border-sky-400/25 rounded-xl p-2.5 leading-relaxed"></div>
+    </div>
+
+    <div class="lg:col-span-4 tv-panel rounded-2xl sm:rounded-3xl p-3 flex flex-col items-center justify-center text-center gap-2">
+      <h1 class="text-lg sm:text-xl font-black text-white">تحدّي الخلايا</h1>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button onclick="undoLastMove()" id="btn-undo" disabled class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-100 text-xs font-bold border border-slate-700 cursor-pointer">تراجع</button>
+        <button onclick="confirmRestartBoard()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold border border-slate-700 cursor-pointer">لوحة جديدة</button>
+        <button onclick="goToSetupScreen()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold border border-slate-700 cursor-pointer">تغيير الفصل / التوزيع</button>
+        <button onclick="toggleSound()" class="sound-toggle-btn px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold border border-slate-700 cursor-pointer">الصوت مفعّل</button>
+      </div>
+    </div>
+
+    <div id="hud-green" onclick="setSuggestedTurn('green')" class="lg:col-span-4 tv-panel rounded-2xl sm:rounded-3xl p-3 sm:p-4 border-2 border-emerald-500/35 flex flex-col justify-between gap-2 cursor-pointer transition-all">
+      <div class="flex items-start justify-between gap-2">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap"><span class="w-3 h-3 rounded-full bg-emerald-500"></span><h2 class="text-base sm:text-xl font-black text-emerald-300">الفريق البنفسجي</h2>
+          <span id="turn-badge-green" class="hidden text-xs px-2.5 py-0.5 rounded-full bg-violet-400 text-slate-950 font-black">الدور الحالي</span></div>
+          <p id="hud-green-players" class="text-slate-100 font-extrabold text-xs sm:text-sm"></p>
+          <p class="text-xs text-violet-200/90 font-semibold">الهدف: توصيل عمودي (أعلى إلى أسفل)</p>
+        </div>
+        <div class="text-center bg-emerald-500/20 border border-emerald-400/40 rounded-2xl px-3.5 py-2 min-w-[68px]"><span id="score-green" class="block text-2xl sm:text-3xl font-black text-emerald-300 leading-none">0</span><span class="text-[11px] text-emerald-100 font-bold">خلية</span></div>
+      </div>
+      <div id="hud-green-roster" class="text-xs text-slate-100 bg-slate-950/55 border border-violet-400/25 rounded-xl p-2.5 leading-relaxed"></div>
+    </div>
+  </header>
+
+  <main class="flex-1 flex flex-col items-center justify-center my-auto">
+    <div class="w-full max-w-[660px] lg:max-w-[720px] mx-auto">
+      <div class="text-center mb-2 px-4 py-1.5 rounded-t-2xl bg-gradient-to-r from-emerald-950/60 via-emerald-600/35 to-emerald-950/60 border-t-4 border-emerald-500 text-emerald-200 text-xs sm:text-sm font-extrabold">بداية مسار الفريق البنفسجي (عمودي)</div>
+      <div class="flex items-stretch gap-2 sm:gap-3">
+        <div class="w-7 sm:w-10 rounded-r-2xl bg-gradient-to-b from-orange-950/60 via-orange-600/35 to-orange-950/60 border-r-4 border-orange-500 flex items-center justify-center text-orange-200 font-black text-xs sm:text-sm py-2"><span class="[writing-mode:vertical-rl] rotate-180">مسار الأزرق</span></div>
+        <div id="board-grid" class="flex-1 grid grid-cols-5 gap-2 sm:gap-3 p-2.5 sm:p-4 rounded-3xl tv-panel border border-sky-400/25 aspect-square"></div>
+        <div class="w-7 sm:w-10 rounded-l-2xl bg-gradient-to-b from-orange-950/60 via-orange-600/35 to-orange-950/60 border-l-4 border-orange-500 flex items-center justify-center text-orange-200 font-black text-xs sm:text-sm py-2"><span class="[writing-mode:vertical-rl]">مسار الأزرق</span></div>
+      </div>
+      <div class="text-center mt-2 px-4 py-1.5 rounded-b-2xl bg-gradient-to-r from-emerald-950/60 via-emerald-600/35 to-emerald-950/60 border-b-4 border-emerald-500 text-emerald-200 text-xs sm:text-sm font-extrabold">نهاية مسار الفريق البنفسجي (عمودي)</div>
+    </div>
+  </main>
+  <footer class="text-center text-slate-300 text-xs sm:text-sm font-semibold pb-1">اضغطي على أي خلية لعرض سؤالها. عند فوز أحد الفريقين تظهر لوحة التتويج تلقائيًا.</footer>
+</section>
+
+<!-- نافذة السؤال -->
+<div id="question-modal" class="fixed inset-0 z-40 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+  <div class="tv-panel w-full max-w-3xl rounded-3xl border-2 border-sky-400/50 overflow-hidden screen-enter flex flex-col max-h-[94dvh]">
+    <div class="bg-gradient-to-l from-slate-900 via-indigo-950 to-slate-900 px-5 sm:px-8 py-4 border-b border-slate-700/80 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div id="modal-letter-badge" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-sky-400 via-blue-500 to-violet-500 text-white flex items-center justify-center text-3xl sm:text-4xl font-black border-2 border-sky-200">أ</div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap mb-1">
+            <span id="modal-category" class="inline-block px-3 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/35 text-xs font-bold"></span>
+            <span id="modal-qtype" class="inline-block px-3 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/35 text-xs font-bold"></span>
+          </div>
+          <h3 id="modal-letter-hint" class="text-sm sm:text-base font-extrabold text-slate-100">إجابتها تبدأ بحرف (<span id="modal-letter-text" class="text-sky-300">أ</span>)</h3>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleQuestionTimer()" id="btn-timer" class="px-3.5 py-2 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-sky-400/40 text-sky-200 font-black text-sm sm:text-base cursor-pointer">الوقت <span id="timer-display">30</span></button>
+        <button onclick="swapCurrentQuestion()" class="px-3 py-2 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs sm:text-sm font-bold cursor-pointer">سؤال بديل</button>
+      </div>
+    </div>
+
+    <div class="p-5 sm:p-7 space-y-5 overflow-y-auto">
+      <div class="bg-slate-900/80 rounded-3xl p-5 sm:p-7 border border-slate-700/70 text-center space-y-4">
+        <p id="modal-question-text" class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-relaxed"></p>
+        <div id="modal-options-container" class="hidden grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-right"></div>
+      </div>
+      <div class="space-y-3">
+        <div class="flex justify-center"><button onclick="revealAnswer()" id="btn-reveal-answer" class="btn-tv px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border-2 border-violet-400/60 text-violet-200 font-extrabold text-sm sm:text-base cursor-pointer">إظهار الإجابة الصحيحة للمحكّمة</button></div>
+        <div id="answer-box" class="hidden rounded-2xl bg-emerald-500/15 border-2 border-emerald-400/70 p-4 text-center">
+          <span class="block text-xs font-bold text-emerald-300 mb-1">الإجابة الصحيحة</span>
+          <p id="modal-answer-text" class="text-lg sm:text-2xl font-black text-emerald-200"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-slate-950/90 px-5 sm:px-8 py-4 border-t border-slate-800 space-y-3">
+      <p class="text-center text-xs sm:text-sm text-slate-300 font-bold">قرار المحكّمة: اختاري الفريق الذي أجاب إجابة صحيحة، أو أغلقي النافذة</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button onclick="awardCell('orange')" class="btn-tv py-3.5 px-4 rounded-2xl bg-gradient-to-l from-orange-500 to-orange-600 text-white font-black text-sm sm:text-base cursor-pointer">للفريق الأزرق</button>
+        <button onclick="awardCell('green')" class="btn-tv py-3.5 px-4 rounded-2xl bg-gradient-to-l from-emerald-500 to-emerald-600 text-white font-black text-sm sm:text-base cursor-pointer">للفريق البنفسجي</button>
+        <button onclick="closeQuestionModal()" class="btn-tv py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-extrabold text-sm sm:text-base border border-slate-600 cursor-pointer">إجابة خاطئة / إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- تحرير خلية محتسبة -->
+<div id="edit-cell-modal" class="fixed inset-0 z-40 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="tv-panel max-w-md w-full rounded-3xl p-6 border border-slate-700 space-y-5 text-center screen-enter">
+    <div id="edit-cell-letter" class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl font-black border-2">أ</div>
+    <h3 class="text-xl font-black text-white">خيارات المحكّمة للخلية</h3>
+    <p id="edit-cell-desc" class="text-slate-200 text-sm"></p>
+    <div class="grid grid-cols-2 gap-3 pt-2">
+      <button onclick="clearSelectedClaimedCell()" class="btn-tv py-3 px-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm cursor-pointer">تحرير الخلية</button>
+      <button onclick="closeEditCellModal()" class="btn-tv py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-sm cursor-pointer">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- تأكيد لوحة جديدة -->
+<div id="confirm-restart-modal" class="fixed inset-0 z-40 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="tv-panel max-w-md w-full rounded-3xl p-6 border border-slate-700 space-y-5 text-center screen-enter">
+    <h3 class="text-xl font-black text-white">بدء لوحة حروف جديدة؟</h3>
+    <p class="text-slate-200 text-sm">سيتم تصفير الخلايا وتوزيع ٢٥ حرفًا جديدًا مع أسئلة جديدة.</p>
+    <div class="grid grid-cols-2 gap-3 pt-2">
+      <button onclick="closeConfirmRestartModal();startNewGame()" class="btn-tv py-3 px-4 rounded-2xl bg-gradient-to-l from-sky-400 to-violet-500 text-white font-black text-sm cursor-pointer">نعم، لوحة جديدة</button>
+      <button onclick="closeConfirmRestartModal()" class="btn-tv py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-sm cursor-pointer">متابعة اللعب</button>
+    </div>
+  </div>
+</div>
+
+<!-- شاشة الفوز -->
+<div id="victory-overlay" class="fixed inset-0 z-40 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 sm:p-8">
+  <div id="victory-card" class="tv-panel max-w-2xl w-full rounded-[2rem] p-6 sm:p-10 border-2 text-center space-y-6 screen-enter">
+    <div class="space-y-2">
+      <span class="inline-block px-4 py-1.5 rounded-full bg-sky-400/20 border border-sky-400/45 text-sky-200 font-extrabold text-xs sm:text-sm">مبروك الفوز في تحدّي الخلايا!</span>
+      <h2 id="winner-team-title" class="text-3xl sm:text-5xl font-black text-white"></h2>
+      <p id="winner-path-desc" class="text-sm sm:text-lg font-bold text-slate-100"></p>
+    </div>
+    <div id="winner-players-box" class="rounded-2xl p-4 sm:p-5 border text-base sm:text-xl font-black"></div>
+    <div class="flex items-center justify-center gap-4 text-sm sm:text-base font-bold">
+      <div class="px-4 py-2 rounded-xl bg-orange-500/20 text-orange-200 border border-orange-500/35">الأزرق: <span id="final-orange-score" class="font-black text-white">0</span> خلايا</div>
+      <div class="px-4 py-2 rounded-xl bg-emerald-500/20 text-emerald-200 border border-emerald-500/35">البنفسجي: <span id="final-green-score" class="font-black text-white">0</span> خلايا</div>
+    </div>
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 pt-2">
+      <button onclick="inspectWinningBoard()" class="btn-tv w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-sm sm:text-base border border-slate-600 cursor-pointer">معاينة مسار الفوز</button>
+      <button onclick="startNewGame()" class="btn-tv w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-l from-sky-400 to-violet-500 text-white font-black text-base sm:text-lg cursor-pointer">إعادة اللعب</button>
+    </div>
+  </div>
+</div>
+<div id="inspect-banner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 hidden">
+  <div class="tv-panel px-5 py-3 rounded-2xl border border-sky-400/55 flex items-center gap-4">
+    <span class="text-sky-200 font-extrabold text-xs sm:text-sm">مسار الفوز مضاء على اللوحة</span>
+    <button onclick="startNewGame()" class="px-4 py-2 rounded-xl bg-gradient-to-l from-sky-400 to-violet-500 text-white font-black text-xs cursor-pointer">إعادة اللعب</button>
+  </div>
+</div>
+
+<script>
+/* بنك الأسئلة: منهج أول ثانوي تقنية رقمية (1-1) - متنوعة (مقالي، صح وخطأ، اختياري) */
+const Q=(category,type,q,a,options=null,correctOption=null)=>({category,type,q,a,options,correctOption});
+
+const QUESTIONS_BANK={
+'أ':[
+  Q('أساسيات علم الحاسب - أنظمة التشغيل','مقالي','نظام تشغيل مفتوح المصدر يعتمد على نواة لينكس ويُستخدم بكثرة في الهواتف، ما اسمه؟','أندرويد'),
+  Q('التقنية والحياة','صح وخطأ','تُعد «الأتمتة» من أبرز تطبيقات أنظمة التحكم الحديثة في المصانع والمنازل الذكية.','صحيح',null,null),
+  Q('البرمجة بلغة HTML','اختياري','وسم يُستخدم لإنشاء قائمة غير مرتبة في صفحات HTML، ما هو؟','أمر UL (<ul>)',['أمر UL (<ul>)','أمر OL (<ol>)','أمر TABLE (<table>)','أمر IMG (<img>)'],0)
+],
+'ب':[
+  Q('أساسيات علم الحاسب - تمثيل البيانات','مقالي','أصغر وحدة لتخزين البيانات في الحاسب وتمثل قيمة 0 أو 1، ما هي؟','البت'),
+  Q('أساسيات علم الحاسب - بنية الحاسب','اختياري','المسار الإلكتروني الذي ينقل البيانات والعناوين بين مكونات الحاسب، ما اسمه؟','الناقل (Bus)',['الناقل (Bus)','المتصفح','القرص الضوئي','المحرر النصي'],0),
+  Q('العمل عبر الإنترنت','صح وخطأ','«البث المباشر» يتيح مشاركة العرض التقديمي مع الحضور لحظيًا عبر الإنترنت.','صحيح',null,null)
+],
+'ت':[
+  Q('العمل عبر الإنترنت','مقالي','عملية حفظ الملفات وتحديثها مباشرة على الإنترنت دون الاعتماد على قرص محلي، ما اسمها؟','التخزين السحابي'),
+  Q('التقنية والحياة','صح وخطأ','«التقنيات الناشئة» هي تقنيات حديثة متطورة قيد النمو ولها تأثير واسع في المستقبل.','صحيح',null,null),
+  Q('البرمجة بلغة HTML','اختياري','عنصر يحدد عنوان الصفحة الظاهر في تبويب المتصفح، ما اسمه؟','التايتل / Title (وسم title)',['التايتل / Title (وسم title)','الجدول','الرابط التشعبي','الصورة'],0)
+],
+'ث':[
+  Q('أساسيات علم الحاسب - تمثيل البيانات','مقالي','النظام العددي الذي يعتمد على الأساس 2 ويستخدم الرمزين 0 و1 فقط، ما اسمه؟','الثنائي (النظام الثنائي)'),
+  Q('أساسيات علم الحاسب - تمثيل البيانات','اختياري','عدد البتات المكوّنة للبايت الواحد في تمثيل البيانات، ما هو؟','ثمانية بتات (8)',['ثمانية بتات (8)','أربعة بتات (4)','ستة عشر بتًا (16)','اثنان بت (2)'],0),
+  Q('العمل عبر الإنترنت','صح وخطأ','«الثقة الرقمية» لا أهمية لها عند مشاركة المستندات السحابية مع الآخرين.','خطأ - التصحيح: الثقة الرقمية مهمة جدًا لحماية البيانات وضمان أمان مشاركة المستندات السحابية.',null,null)
+],
+'ج':[
+  Q('البرمجة بلغة HTML','مقالي','عنصر HTML يُستخدم لتنظيم البيانات في صفوف وأعمدة داخل صفحة الويب، ما اسمه؟','الجدول (<table>)'),
+  Q('أساسيات علم الحاسب - تمثيل البيانات','اختياري','وحدة قياس سعة تخزين تساوي 1024 ميجابايت تقريبًا، ما هي؟','الجيجابايت',['الجيجابايت','الكيلوبايت','البت','الهرتز'],0),
+  Q('التقنية والحياة','صح وخطأ','«جمع البيانات» عبر المستشعرات يُعد خطوة أساسية في أنظمة المراقبة والتحكم.','صحيح',null,null)
+],
+'ح':[
+  Q('أساسيات علم الحاسب - بنية الحاسب','مقالي','جهاز إلكتروني يستقبل البيانات ويعالجها وفق تعليمات ويخرج المعلومات، ما هو؟','الحاسب'),
+  Q('التقنية والحياة','صح وخطأ','«حماية الخصوصية» من القضايا المهمة عند استخدام أنظمة المراقبة والذكاء الاصطناعي.','صحيح',null,null),
+  Q('العمل عبر الإنترنت','اختياري','ميزة تتيح تعديل المستند السحابي من عدة أعضاء في الوقت نفسه، ما اسمها؟','التحرير الجماعي / حجز الصلاحيات',['التحرير الجماعي / حجز الصلاحيات','الطباعة الورقية','إيقاف الشبكة','حذف الملف'],0)
+],
+'خ':[
+  Q('أساسيات علم الحاسب','مقالي','مجموعة من التعليمات المنطقية المتسلسلة لحل مسألة أو إتمام مهمة، ما اسمها؟','الخوارزمية'),
+  Q('أساسيات علم الحاسب - الشبكات','اختياري','حاسب مركزي يوفّر موارد أو خدمات أو ملفات لأجهزة أخرى على الشبكة، ما اسمه؟','الخادم',['الخادم','الفأرة','الكابل','الميكروفون'],0),
+  Q('العمل عبر الإنترنت','صح وخطأ','«الخصوصية» في المستندات السحابية تعني جعل كل ملف متاحًا للعامة افتراضيًا.','خطأ - التصحيح: الخصوصية تعني التحكم في صلاحيات الوصول وعدم إتاحة الملف إلا لمن يُصرّح لهم.',null,null)
+],
+'د':[
+  Q('العمل عبر الإنترنت','مقالي','وسيلة تواصل فورية تتيح تبادل الرسائل والمشاركة أثناء الاجتماعات الإلكترونية، ما اسمها؟','الدردشة'),
+  Q('أساسيات علم الحاسب - الشبكات','اختياري','أداة أو برنامج يُستخدم لاختبار الاتصال واستكشاف مسار البيانات في الشبكة، ما اسمه؟','دليل الشبكة / تشخيص الاتصال',['دليل الشبكة / تشخيص الاتصال','الممحاة','الماسح الضوئي','المكبر'],0),
+  Q('البرمجة بلغة HTML','صح وخطأ','«دعم اللغة العربية» واتجاه النص من اليمين إلى اليسار يتحقق عبر خاصية dir="rtl".','صحيح',null,null)
+],
+'ذ':[
+  Q('أساسيات علم الحاسب - بنية الحاسب','مقالي','وحدة تخزين مؤقتة عالية السرعة تحتفظ بالبيانات والتعليمات قيد المعالجة، ما اسمها؟','الذاكرة'),
+  Q('التقنية والحياة','اختياري','فرع من علوم الحاسب يُعنى ببناء أنظمة تحاكي القدرات الذهنية البشرية كالتعلم والاستنتاج، ما اسمه؟','الذكاء الاصطناعي',['الذكاء الاصطناعي','الطباعة الحجرية','البريد العادي','العدّ اليدوي'],0),
+  Q('التقنية والحياة','صح وخطأ','«الذكاء الاصطناعي» يقتصر على كتابة النصوص فقط ولا يُستخدم في الرؤية أو التحليل.','خطأ - التصحيح: الذكاء الاصطناعي يُستخدم في مجالات متعددة مثل الرؤية الحاسوبية، وتحليل البيانات، واتخاذ القرار.',null,null)
+],
+'ر':[
+  Q('البرمجة بلغة HTML','مقالي','عنصر في HTML ينقل المستخدم إلى صفحة أو موقع آخر عند النقر عليه، ما اسمه؟','الرابط (<a>)'),
+  Q('البرمجة بلغة HTML','اختياري','نوع من القوائم في HTML يعرض العناصر بأرقام أو حروف متسلسلة، ما اسمه؟','الرقميّة / المرتبة (<ol>)',['الرقميّة / المرتبة (<ol>)','الجدول','الفقرة','الصورة'],0),
+  Q('العمل عبر الإنترنت','صح وخطأ','«رفع الملفات» يعني إرسال ملف من جهازك إلى مساحة سحابية أو خادم عبر الإنترنت.','صحيح',null,null)
+],
+'ز':[
+  Q('البرمجة بلغة HTML','مقالي','عنصر تفاعلي في نماذج الويب يُستخدم لإرسال البيانات أو تنفيذ إجراء، ما اسمه؟','الزر (<button>)'),
+  Q('العمل عبر الإنترنت','صح وخطأ','«زيادة كفاءة العمل» من فوائد استخدام المستندات السحابية والاجتماعات الإلكترونية.','صحيح',null,null),
+  Q('أساسيات علم الحاسب - تمثيل البيانات','اختياري','نظام عددي أساسه 16 ويُستخدم لتبسيط تمثيل البيانات الثنائية، ما اسمه؟','السادس عشري / زمر الثنائيات (Hex)',['السادس عشري / زمر الثنائيات (Hex)','النظام العشري فقط','النظام الروماني','النظام الصوتي'],0)
+],
+'س':[
+  Q('أساسيات علم الحاسب - أنظمة التشغيل','مقالي','الواجهة الرسومية الأساسية التي تظهر للمستخدم بعد اكتمال إقلاع نظام التشغيل، ما اسمها؟','سطح المكتب'),
+  Q('العمل عبر الإنترنت','اختياري','نموذج يوفّر موارد الحوسبة والملفات عبر الإنترنت حسب الطلب، ما اسمه؟','السحابة',['السحابة','القرص المرن','الآلة الكاتبة','الدفتر'],0),
+  Q('التقنية والحياة','صح وخطأ','«السيارات ذاتية القيادة» تعتمد على المستشعرات والذكاء الاصطناعي وأنظمة التحكم.','صحيح',null,null)
+],
+'ش':[
+  Q('أساسيات علم الحاسب - الشبكات','مقالي','ارتباط جهازين أو أكثر معًا لتبادل البيانات ومشاركة الموارد، ما اسمه؟','الشبكة'),
+  Q('أساسيات علم الحاسب - بنية الحاسب','اختياري','وحدة إخراج بصرية تعرض النصوص والصور والواجهات للمستخدم، ما هي؟','الشاشة',['الشاشة','اللوحة الأم','المعالج','القرص الصلب'],0),
+  Q('العمل عبر الإنترنت','صح وخطأ','«مشاركة الشاشة» أثناء الاجتماع الإلكتروني تتيح للآخرين رؤية ما يعرضه جهازك.','صحيح',null,null)
+],
+'ص':[
+  Q('البرمجة بلغة HTML','مقالي','عنصر HTML يُستخدم لإدراج صورة داخل صفحة الويب، ما اسمه؟','الصورة (<img>)'),
+  Q('أساسيات علم الحاسب - أنظمة التشغيل','اختياري','ما يحدد مستوى وصول المستخدم إلى الملفات والمجلدات (قراءة، تعديل، مشاركة)؟','الصلاحيات',['الصلاحيات','الدقة اللونية','حجم الشاشة','سرعة المروحة'],0),
+  Q('العمل عبر الإنترنت','صح وخطأ','«صلاحية العرض فقط» تمنع الآخرين من تعديل محتوى المستند السحابي مباشرة.','صحيح',null,null)
+],
+'ض':[
+  Q('أساسيات علم الحاسب - تمثيل البيانات','مقالي','تقنية لتقليل حجم الملفات لتسهيل تخزينها أو نقلها عبر الشبكة، ما اسمها؟','الضغط'),
+  Q('التقنية والحياة','صح وخطأ','«ضبط أنظمة التحكم» يعتمد على قراءة الحساسات ومقارنتها بالقيم المطلوبة.','صحيح',null,null),
+  Q('العمل عبر الإنترنت','اختياري','أسلوب لتنظيم الملفات السحابية وتفادي تضارب التعديلات، ما هو؟','ضبط الإصدارات / التسمية الواضحة',['ضبط الإصدارات / التسمية الواضحة','حذف النسخ نهائيًا','فصل الإنترنت','إغلاق المتصفح'],0)
+],
+'ط':[
+  Q('أساسيات علم الحاسب - بنية الحاسب','مقالي','جهاز إخراج يحوّل المستندات والرسوم الرقمية إلى نسخة ورقية، ما اسمه؟','الطابعة'),
+  Q('أساسيات علم الحاسب - بنية الحاسب','اختياري','الأجهزة الخارجية المتصلة بالحاسب مثل الفأرة والطابعة تُسمى الأجهزة ...؟','الطرفية',['الطرفية','الداخلية','الافتراضية','البرمجية'],0),
+  Q('البرمجة بلغة HTML','صح وخطأ','«طريقة عرض النص» في HTML يمكن التحكم بها عبر الوسوم والخصائص.','صحيح',null,null)
+],
+'ع':[
+  Q('أساسيات علم الحاسب - بنية الحاسب','مقالي','المكوّنات المادية الملموسة التي يتألف منها جهاز الحاسب، ما اسمها؟','العتاد'),
+  Q('أساسيات علم الحاسب - الشبكات','اختياري','معرّف رقمي يميّز كل جهاز متصل بالشبكة (مثل IP)، ما اسمه؟','عنوان الشبكة',['عنوان الشبكة','اسم الملف','لون الخط','حجم الخط'],0),
+  Q('العمل عبر الإنترنت','صح وخطأ','«العمل عن بُعد» أصبح أسهل بفضل الأدوات السحابية والاجتماعات المرئية.','صحيح',null,null)
+],
+'غ':[
+  Q('العمل عبر الإنترنت','مقالي','خدمة مستندات وعروض سحابية معروفة تتيح العمل الجماعي عبر المتصفح، ما اسمها؟','غوغل درايف / غوغل ورك سبيس'),
+  Q('العمل عبر الإنترنت','صح وخطأ','«غياب الاتصال بالإنترنت» يمنع الوصول الفوري إلى الملفات المخزنة سحابيًا فقط دون مزامنة مسبقة.','صحيح',null,null),
+  Q('التقنية والحياة','اختياري','مصطلح يصف بيئة رقمية تفاعلية تجمع الواقع والعالم الافتراضي، ما هو؟','غمر الواقع / العالم الافتراضي',['غمر الواقع / العالم الافتراضي','الآلة الحاسبة','الدفتر الورقي','المسطرة'],0)
+],
+'ف':[
+  Q('البرمجة بلغة HTML','مقالي','وسم HTML يُستخدم لكتابة فقرة نصية داخل الصفحة، ما اسمه؟','الفقرة (<p>)'),
+  Q('أساسيات علم الحاسب - بنية الحاسب','اختياري','وحدة إدخال تأشيرية تُستخدم لتحريك المؤشر واختيار العناصر على الشاشة، ما هي؟','الفأرة',['الفأرة','الطابعة','السماعة','الشاشة'],0),
+  Q('البرمجة بلغة HTML','صح وخطأ','«فتح وسم وإغلاقه» قاعدة مهمة في كتابة عناصر HTML الصحيحة.','صحيح',null,null)
+],
+'ق':[
+  Q('أساسيات علم الحاسب - بنية الحاسب','مقالي','وحدة تخزين رئيسية غير متطايرة تُستخدم لحفظ البرامج والملفات بشكل دائم، ما اسمها؟','القرص الصلب'),
+  Q('البرمجة بلغة HTML','اختياري','مجموعة عناصر مترابطة مرتبة بنظام كالمرقمة أو غير المرقمة في HTML، ما اسمها؟','القائمة',['القائمة','الشاشة','الكابل','المروحة'],0),
+  Q('التقنية والحياة','صح وخطأ','«قياس درجة الحرارة والرطوبة» من مهام المستشعرات في أنظمة المراقبة.','صحيح',null,null)
+],
+'ك':[
+  Q('أساسيات علم الحاسب - بنية الحاسب','مقالي','وحدة إدخال تحتوي على مفاتيح الحروف والأرقام والرموز، ما اسمها؟','لوحة المفاتيح / الكيبورد'),
+  Q('البرمجة بلغة HTML','اختياري','وسم يُستخدم لإنشاء حقل إدخال نصي أو كلمة مرور أو اختيار في نماذج HTML، ما اسمه؟','كائن الإدخال / Input (<input>)',['كائن الإدخال / Input (<input>)','الجدول','الصورة','العنوان الرئيسي'],0),
+  Q('العمل عبر الإنترنت','صح وخطأ','«كلمة المرور القوية» تساعد في حماية الحسابات والملفات السحابية.','صحيح',null,null)
+],
+'ل':[
+  Q('البرمجة بلغة HTML','مقالي','وسم يُستخدم لتعريف تسمية توضيحية مرتبطة بحقل إدخال داخل نموذج HTML، ما اسمه؟','اللافتة / Label (<label>)'),
+  Q('أساسيات علم الحاسب - أنظمة التشغيل','اختياري','نظام تشغيل شهير حر ومفتوح المصدر يُستخدم في الخوادم والأجهزة، ما اسمه؟','لينكس',['لينكس','الرسام','المفكرة','الحاسبة'],0),
+  Q('العمل عبر الإنترنت','صح وخطأ','«لغة HTML» هي لغة برمجة نصية تشعيبية تُستخدم لبناء هيكلة صفحات الويب.','صحيح',null,null)
+],
+'م':[
+  Q('أساسيات علم الحاسب - بنية الحاسب','مقالي','القطعة المركزية التي تنفذ التعليمات وتعالج البيانات في الحاسب، ما اسمها؟','المعالج'),
+  Q('البرمجة بلغة HTML','اختياري','عنصر يُستخدم لتجميع حقول البيانات وإرسالها إلى الخادم في HTML، ما اسمه؟','مجموعة الحقول / النموذج (<form>)',['مجموعة الحقول / النموذج (<form>)','الشاشة','الفأرة','السماعة'],0),
+  Q('التقنية والحياة','صح وخطأ','«المراقبة الذكية» تتيح متابعة الأنظمة والبيئات وتنبيه المستخدم عند الحاجة.','صحيح',null,null)
+],
+'ن':[
+  Q('أساسيات علم الحاسب - أنظمة التشغيل','مقالي','البرمجية الأساسية التي تدير موارد الحاسب وتشغّل التطبيقات وتنسّق بينها، ما اسمها؟','نظام التشغيل'),
+  Q('البرمجة بلغة HTML','اختياري','حاوية في نماذج HTML تجمع عناصر الإدخال وتتيح إرسالها، ما اسمها؟','النموذج (<form>)',['النموذج (<form>)','القرص الصلب','البطارية','الميكروفون'],0),
+  Q('العمل عبر الإنترنت','صح وخطأ','«نشر العرض التقديمي» أو مشاركة رابطه يسهّل اطلاع الزملاء عليه.','صحيح',null,null)
+],
+'هـ':[
+  Q('البرمجة بلغة HTML','مقالي','وسم يُستخدم لإنشاء عنوان رئيسي في صفحة HTML (مثل h1)، ما اسمه؟','الهيدنج / العنوان (<h1>)'),
+  Q('التقنية والحياة','صح وخطأ','«الهندسة والأنظمة الذكية» تسهم في تحسين كفاءة الطاقة والسلامة في المنشآت.','صحيح',null,null),
+  Q('العمل عبر الإنترنت','اختياري','خاصية تتيح استعراض العرض التقديمي بوضوح أمام المشاهدين أثناء البث، ما اسمها؟','هيئة العرض / وضع العرض',['هيئة العرض / وضع العرض','حذف الشرائح','إيقاف الصوت','تصغير النافذة'],0)
+],
+'و':[
+  Q('أساسيات علم الحاسب - أنظمة التشغيل','مقالي','نظام تشغيل شائع من شركة مايكروسوفت لأجهزة الحاسب الشخصية، ما اسمه؟','ويندوز'),
+  Q('البرمجة بلغة HTML','اختياري','علامة أو تعليمة تُكتب بين زاويتين < > لتحديد عنصر في HTML، ما اسمها؟','الوسم (Tag)',['الوسم (Tag)','القرص','الكابل','المروحة'],0),
+  Q('العمل عبر الإنترنت','صح وخطأ','«الوصول المتزامن» يسمح لعدة أشخاص بالعمل على مستند سحابي في الوقت نفسه.','صحيح',null,null)
+],
+'ي':[
+  Q('البرمجة بلغة HTML','مقالي','منصة أو أداة تُستخدم لإنشاء صفحات الويب وعرضها وتنسيقها، ما اسمها؟','الواجهة / صفحة الويب (يُقبل أي مصطلح يبدأ بالياء مثل واجهة الويب)'),
+  Q('العمل عبر الإنترنت','صح وخطأ','«يُعد التعاون السحابي» وسيلة فعّالة لتقليل تكرار إرسال نسخ متعددة من الملف نفسه.','صحيح',null,null),
+  Q('التقنية والحياة','اختياري','أسلوب لتعليم الآلة عبر البيانات والأمثلة لاكتشاف الأنماط، ما اسمه؟','التعلم الآلي (يُقابلها في الترتيب/البدائل: يبدأ بالياء مثل يكتسب النموذج الخبرة)',['يكتسب النموذج الخبرة عبر التدريب','يُغلق الحاسب تلقائيًا','يُحذف النظام بالكامل','تتوقف الشبكة'],0)
+]
+};
+
+const ALL_ARABIC_LETTERS=Object.keys(QUESTIONS_BANK);
+const CLASSES=['1/1','1/2','1/3','1/4','1/5','1/6'];
+
+/* أسماء طالبات أول ثانوي لكل فصل */
+const INITIAL_ROSTERS={
+  '1/1':[
+    'ابتسام عسيري','اسماء عسيري','أسيل فيصل','الما عسيري','الما الشهري',
+    'الين المنتشري','الين ابو عجمة','ايلان خالد','جوان صالح','داليا الشهري',
+    'ديالا حجازي','دينا الاسمري','راما القحطاني','رسيل أحمد','رغد القحطاني',
+    'رفيف ياسر','ريناد محمد','سلسبيل خالد','شريفة عبدالرحيم','شيخة إبراهيم',
+    'غلا عبدالعزيز','لمى محمد','ليان محمد','لينا الشهراني','منيرة عسيري','ميادة محمد'
+  ],
+  '1/2':[
+    'ألمى إبراهيم','الهنوف محمد','الين عبدالله','ريناد يحي','لينا دخيل',
+    'لينا محمد','أشواق علي','البندري محمد','الهنوف فيصل','الين أحمد',
+    'بسمه رشاد','جوانا أحمد','ريتال عجب','سجى ماجد','سندس محمد',
+    'صبا يوسف','عائشة مفرح','فاطمة مفرح','فرح علي','لانا أحمد',
+    'لمار يحي','لمى أحمد','نور فايز','نوف فيصل','وجدان يحي','وريف عبدالله'
+  ],
+  '1/3':[
+    'ايمان ايمن','رفاء مهدي','سميه يحي','فاطمه ابراهيم','ليان عبدالله',
+    'مريم مفرح','نوره عبدالله','همس جابر','المى سعد','تالا عبدالرحمن',
+    'تسنيم محمد','تيلاد فيصل','جمانه يحيى','جوانا محمد','جوري محمد',
+    'رزان ظافر','ريتال يوسف','ريما محمد','ريناد يوسف','سماهر احمد',
+    'غلا عبد العزيز','غند سعد','فاطمه جابر','فاطمه خالد','لينا خالد',
+    'ليندا منصور','ميار محمد','نوره وليد','هيفاء وليد','وله علي','يارا محمد'
+  ],
+  '1/4':[
+    'جنى أحمد','جوري موسى','جيهان محمد','فاطمة فالح','فجر عبدالله',
+    'هديل علي','ابتسام حسن','آرام ماجد','ارجوان عبدالله','ايلاف فهد',
+    'بيان سعد','تولين عبدالله','حلا علاء','ديما جمال','روند صالح',
+    'سارة يحي','سارة نهار','شام ناصر','شريفة حسن','غلا عبدالعزيز',
+    'غلا علي ناصر','غنى علي','فاطمة عامر','نيهال أحمد','وريف محمد','وصايف سعيد'
+  ],
+  '1/5':[
+    'اروى سعيد','جوري يحيى','دارين اكرم','روز جابر','نورة عبدالله',
+    'أميرة عبدالله','تالين خالد','ثناء احمد','جاده علي','جود محمد',
+    'ديالا عبدالله','ديمه عبد العزيز','ريفان ماجد','سلاف علي','سماهر عبدالله',
+    'عائشة سعد','غلا حسين','غنية أحمد','فرح جميل','لبنى رشاد',
+    'لمى سعيد','لين مسفر','مشاعل محمد','همس أحمد','ميس سعيد',
+    'وجن عبدالله','وريف احمد','يارا محمد'
+  ],
+  '1/6':[
+    'اماني ناصر','تولين عبدالكريم','حليمة علي','دانه عون','ريتال محمد',
+    'سدن أحمد','ارين فواز','ايلان فيصل','تالا سعيد','تالين راشد',
+    'تولين مبارك','تولين راشد','جوري بندر','دارين سلمان','ديما يحي',
+    'رسيل أحمد','رند سعيد','رولا عبدالله','ريفانا أحمد','عائشة مفرح',
+    'عذاري محمد','لارا عبدالكريم','ليان يحي','مودة سلطان','ميار بركوت',
+    'ميمونه علي','نورة إبراهيم','همس عبدالله','هناء محمد'
+  ]
+};
+
+/* المؤثرات الصوتية */
+class SoundEffects{constructor(){this.enabled=true;this.ctx=null}
+init(){if(!this.ctx){const A=window.AudioContext||window.webkitAudioContext;if(A)this.ctx=new A()}if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume()}
+playTone(f,type='sine',d=.18,v=.15,delay=0){if(!this.enabled)return;try{this.init();if(!this.ctx)return;const s=this.ctx.currentTime+delay,o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(v,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(this.ctx.destination);o.start(s);o.stop(s+d+.02)}catch(e){}}
+selectCell(){this.playTone(523.25,'triangle',.14,.16,0);this.playTone(659.25,'triangle',.18,.16,.07)}
+revealAnswer(){this.playTone(440,'sine',.15,.14,0);this.playTone(554.37,'sine',.22,.14,.08)}
+awardPoint(){this.playTone(523.25,'triangle',.15,.18,0);this.playTone(659.25,'triangle',.15,.18,.08);this.playTone(783.99,'triangle',.28,.2,.16)}
+wrongClose(){this.playTone(311.13,'sawtooth',.18,.1,0);this.playTone(261.63,'sawtooth',.24,.1,.12)}
+tick(){this.playTone(880,'sine',.06,.08,0)}
+victoryFanfare(){[523.25,659.25,783.99,1046.5,783.99,1046.5].forEach((n,i)=>this.playTone(n,'triangle',[.14,.14,.14,.2,.14,.5][i],.22,[0,.12,.24,.36,.54,.68][i]))}}
+const sfx=new SoundEffects();
+function toggleSound(){sfx.enabled=!sfx.enabled;if(sfx.enabled)sfx.selectCell();
+ document.querySelectorAll('.sound-toggle-btn').forEach(b=>b.textContent=sfx.enabled?'الصوت مفعّل':'الصوت صامت');
+ showToast(sfx.enabled?'تم تفعيل المؤثرات الصوتية':'تم كتم الصوت')}
+
+const state={
+  selectedClass:'1/1',
+  rosters:Object.fromEntries(CLASSES.map(c=>[c,[...INITIAL_ROSTERS[c]]])),
+  distributions:Object.fromEntries(CLASSES.map(c=>[c,{blue:[],purple:[]}])),
+  board:[],selectedCellIndex:null,editTargetIndex:null,history:[],suggestedTurn:'orange',winner:null,winningPath:[],
+  timerInterval:null,timerSeconds:30,timerRunning:false
+};
+
+const $=id=>document.getElementById(id);
+const TN={orange:'الأزرق',green:'البنفسجي'};
+
+function showScreen(id){['screen-start','screen-guide','screen-setup','screen-game'].forEach(s=>$(s).classList.toggle('hidden',s!==id))}
+function goToGuideScreen(){sfx.selectCell();showScreen('screen-guide')}
+function goToSetupScreen(){sfx.selectCell();renderClassPicker();updateSetupClassView();showScreen('screen-setup')}
+let toastT=null;
+function showToast(m){const b=$('toast-banner');$('toast-text').textContent=m;b.classList.remove('opacity-0','-translate-y-4');b.classList.add('opacity-100','translate-y-0');clearTimeout(toastT);toastT=setTimeout(()=>{b.classList.remove('opacity-100','translate-y-0');b.classList.add('opacity-0','-translate-y-4')},2400)}
+
+/* اختيار الفصل وتوزيع طالباته داخل نفس الفصل */
+function renderClassPicker(){
+  $('pick-class-grid').innerHTML=CLASSES.map(c=>{
+    const sel=state.selectedClass===c;
+    const cl=sel
+      ? 'bg-gradient-to-l from-sky-500 to-violet-500 border-sky-200 text-white shadow-lg'
+      : 'bg-slate-900/85 border-slate-700 text-slate-200 hover:border-sky-400/50';
+    return `<button type="button" onclick="selectClass('${c}')" dir="ltr" class="btn-tv py-3.5 rounded-2xl text-xl sm:text-2xl font-black border-2 cursor-pointer ${cl}">${c}</button>`;
+  }).join('');
+}
+
+function selectClass(c){
+  sfx.selectCell();
+  state.selectedClass=c;
+  renderClassPicker();
+  updateSetupClassView();
+}
+
+function updateSetupClassView(){
+  const cls=state.selectedClass;
+  const dist=state.distributions[cls]||{blue:[],purple:[]};
+  const hasDist=dist.blue.length>0 || dist.purple.length>0;
+  $('selected-class-label').textContent=cls;
+  $('selected-class-summary').textContent=hasDist
+    ? `تم توزيع ${dist.blue.length + dist.purple.length} طالبة من فصل ${cls}`
+    : `${state.rosters[cls].length} طالبة في فصل ${cls} - لم يُوزّع بعد`;
+
+  $('preview-blue-count').textContent=`${dist.blue.length} طالبة`;
+  $('preview-purple-count').textContent=`${dist.purple.length} طالبة`;
+  $('preview-blue-names').textContent=dist.blue.length
+    ? dist.blue.join('، ')
+    : 'اضغطي «إدارة الطالبات وبدء التوزيع» لتوزيع طالبات الفصل عشوائيًا.';
+  $('preview-purple-names').textContent=dist.purple.length
+    ? dist.purple.join('، ')
+    : 'اضغطي «إدارة الطالبات وبدء التوزيع» لتوزيع طالبات الفصل عشوائيًا.';
+}
+
+function openRosterModal(){
+  sfx.selectCell();
+  $('roster-modal-cls').textContent=state.selectedClass;
+  renderRosterModal();
+  $('roster-modal').classList.remove('hidden');
+}
+
+function closeRosterModal(){
+  sfx.selectCell();
+  $('roster-modal').classList.add('hidden');
+  updateSetupClassView();
+}
+
+function renderRosterModal(){
+  const cls=state.selectedClass;
+  const list=state.rosters[cls]||[];
+  $('roster-count').textContent=list.length;
+  $('roster-students-list').innerHTML=list.length
+    ? list.map((name,idx)=>`
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs sm:text-sm text-slate-100 font-bold">
+          <span class="truncate">${idx+1}. ${name}</span>
+          <button type="button" onclick="removeStudentFromRoster(${idx})" class="px-2.5 py-0.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 text-xs font-extrabold cursor-pointer">حذف</button>
+        </div>
+      `).join('')
+    : `<p class="col-span-full text-center text-slate-400 text-xs sm:text-sm py-4">لا توجد طالبات في القائمة. يمكنك الضغط على «استعادة الكل».</p>`;
+  renderDistributionResults(cls);
+}
+
+function removeStudentFromRoster(idx){
+  sfx.wrongClose();
+  const cls=state.selectedClass;
+  const removed=state.rosters[cls].splice(idx,1)[0];
+  state.distributions[cls]={blue:[],purple:[]};
+  renderRosterModal();
+  showToast(`تم حذف (${removed}) من قائمة التوزيع`);
+}
+
+function resetCurrentRoster(){
+  sfx.selectCell();
+  const cls=state.selectedClass;
+  state.rosters[cls]=[...INITIAL_ROSTERS[cls]];
+  state.distributions[cls]={blue:[],purple:[]};
+  renderRosterModal();
+  showToast(`تمت استعادة جميع طالبات فصل ${cls}`);
+}
+
+function distributeRosterStudents(){
+  const cls=state.selectedClass;
+  const present=state.rosters[cls]||[];
+  if(!present.length){showToast('استعيدي طالبات أولًا قبل التوزيع');return}
+  sfx.awardPoint();
+  const shuffled=shuffleArray(present);
+  const mid=Math.ceil(shuffled.length/2);
+  state.distributions[cls]={
+    blue:shuffled.slice(0,mid),
+    purple:shuffled.slice(mid)
+  };
+  renderDistributionResults(cls);
+  updateSetupClassView();
+  showToast(`تم توزيع طالبات فصل ${cls} عشوائيًا بالتساوي بين الفريقين`);
+}
+
+function renderDistributionResults(cls){
+  const dist=state.distributions[cls]||{blue:[],purple:[]};
+  $('dist-count-blue').textContent=`${dist.blue.length} طالبة`;
+  $('dist-count-purple').textContent=`${dist.purple.length} طالبة`;
+  $('dist-list-blue').innerHTML=dist.blue.length
+    ? dist.blue.map((n,i)=>`<li class="px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-400/20">${i+1} - ${n}</li>`).join('')
+    : `<li class="text-slate-400 text-xs">اضغطي «بدء التوزيع» لعرض أسماء الفريق الأزرق هنا</li>`;
+  $('dist-list-purple').innerHTML=dist.purple.length
+    ? dist.purple.map((n,i)=>`<li class="px-2.5 py-1 rounded-lg bg-violet-500/10 border border-violet-400/20">${i+1} - ${n}</li>`).join('')
+    : `<li class="text-slate-400 text-xs">اضغطي «بدء التوزيع» لعرض أسماء الفريق البنفسجي هنا</li>`;
+}
+
+function renderHudRosters(){
+  const cls=state.selectedClass;
+  const dist=state.distributions[cls]||{blue:[],purple:[]};
+  $('hud-orange-players').textContent=`فصل ${cls} - الفريق الأزرق (${dist.blue.length})`;
+  $('hud-green-players').textContent=`فصل ${cls} - الفريق البنفسجي (${dist.purple.length})`;
+
+  $('hud-orange-roster').innerHTML=dist.blue.length
+    ? `<strong class="text-sky-300">طالبات الفريق:</strong> ${dist.blue.join('، ')}`
+    : `<span class="text-slate-300">لم يُوزّع الفريق بعد. يمكنكِ الضغط على «تغيير الفصل / التوزيع».</span>`;
+
+  $('hud-green-roster').innerHTML=dist.purple.length
+    ? `<strong class="text-violet-300">طالبات الفريق:</strong> ${dist.purple.join('، ')}`
+    : `<span class="text-slate-300">لم يُوزّع الفريق بعد. يمكنكِ الضغط على «تغيير الفصل / التوزيع».</span>`;
+}
+
+function shuffleArray(a){const c=[...a];for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}return c}
+
+function startNewGame(){
+ sfx.selectCell();stopConfetti();stopQuestionTimer();
+ ['victory-overlay','inspect-banner','question-modal'].forEach(i=>$(i).classList.add('hidden'));
+ renderHudRosters();
+ state.board=shuffleArray(ALL_ARABIC_LETTERS).slice(0,25).map((letter,idx)=>({index:idx,row:Math.floor(idx/5),col:idx%5,letter,owner:null,questionIdx:Math.floor(Math.random()*QUESTIONS_BANK[letter].length)}));
+ Object.assign(state,{selectedCellIndex:null,history:[],winner:null,winningPath:[],suggestedTurn:'orange'});
+ updateScoreboard();updateTurnHighlight();renderBoard();showScreen('screen-game')}
+
+function renderBoard(justClaimed=null){
+ const g=$('board-grid');g.innerHTML='';
+ state.board.forEach(cell=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','خلية حرف '+cell.letter);
+  let c='quiz-cell rounded-2xl sm:rounded-3xl flex items-center justify-center font-black relative overflow-hidden ';
+  c+=cell.owner==='orange'?'cell-claimed cell-orange ':cell.owner==='green'?'cell-claimed cell-green ':'text-slate-100 ';
+  if(state.selectedCellIndex===cell.index)c+='cell-active ';
+  if(justClaimed===cell.index)c+='animate-capture ';
+  if(state.winningPath.includes(cell.index))c+='winning-cell ';
+  b.className=c;b.innerHTML=`<span class="text-2xl sm:text-4xl lg:text-5xl leading-none drop-shadow">${cell.letter}</span>`;
+  b.addEventListener('click',()=>handleCellClick(cell.index));g.appendChild(b)})}
+
+function updateScoreboard(){$('score-orange').textContent=state.board.filter(c=>c.owner==='orange').length;$('score-green').textContent=state.board.filter(c=>c.owner==='green').length;$('btn-undo').disabled=state.history.length===0||state.winner!==null}
+function setSuggestedTurn(t){state.suggestedTurn=t;updateTurnHighlight()}
+function updateTurnHighlight(){const o=state.suggestedTurn==='orange';
+ $('hud-orange').classList.toggle('border-orange-500',o);$('hud-orange').classList.toggle('border-orange-500/60',!o);
+ $('hud-green').classList.toggle('border-emerald-500',!o);$('hud-green').classList.toggle('border-emerald-500/35',o);
+ $('turn-badge-orange').classList.toggle('hidden',!o);$('turn-badge-green').classList.toggle('hidden',o)}
+
+function handleCellClick(i){
+ if(state.winner){showToast('انتهت الجولة! اضغطي «إعادة اللعب» لبدء جولة جديدة');return}
+ const cell=state.board[i];
+ if(cell.owner!==null){sfx.selectCell();state.editTargetIndex=i;const b=$('edit-cell-letter');b.textContent=cell.letter;
+  b.className='w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl font-black border-2 text-white '+(cell.owner==='orange'?'bg-orange-500 border-orange-200':'bg-emerald-500 border-emerald-200');
+  $('edit-cell-desc').textContent=`هذه الخلية محتسبة للفريق ${TN[cell.owner]}. هل تريدين تحريرها؟`;$('edit-cell-modal').classList.remove('hidden');return}
+ sfx.selectCell();state.selectedCellIndex=i;renderBoard();openQuestionModal(cell)}
+
+function openQuestionModal(cell){
+ const q=QUESTIONS_BANK[cell.letter][cell.questionIdx];
+ $('modal-letter-badge').textContent=cell.letter;
+ $('modal-letter-text').textContent=cell.letter;
+ $('modal-letter-hint').classList.toggle('hidden',q.type==='صح وخطأ');
+ $('modal-category').textContent=q.category;
+ $('modal-qtype').textContent='نوع السؤال: '+q.type;
+ $('modal-question-text').textContent=q.q;
+ $('modal-answer-text').textContent=q.a;
+ $('answer-box').classList.add('hidden');
+ $('btn-reveal-answer').classList.remove('hidden');
+
+ const optsBox=$('modal-options-container');
+ optsBox.innerHTML='';
+ if(q.type==='صح وخطأ'){
+   optsBox.classList.remove('hidden');
+   optsBox.classList.add('grid');
+   const isTrue=q.a.startsWith('صحيح');
+   ['صحيح','خطأ'].forEach(label=>{
+     const btn=document.createElement('button');
+     btn.type='button';
+     btn.className='px-4 py-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border-2 border-slate-600 text-white font-extrabold text-sm sm:text-base cursor-pointer transition-all';
+     btn.textContent=label;
+     btn.onclick=()=>{
+       const right=(label==='صحيح'&&isTrue)||(label==='خطأ'&&!isTrue);
+       optsBox.querySelectorAll('button').forEach(x=>x.classList.remove('opt-correct','opt-wrong'));
+       btn.classList.add(right?'opt-correct':'opt-wrong');
+       if(!right && !isTrue){
+         $('btn-reveal-answer').classList.add('hidden');
+         $('answer-box').classList.remove('hidden');
+       }
+       if(right)sfx.revealAnswer();else sfx.wrongClose();
+     };
+     optsBox.appendChild(btn);
+   });
+ }else if(q.type==='اختياري'&&Array.isArray(q.options)){
+   optsBox.classList.remove('hidden');
+   optsBox.classList.add('grid');
+   q.options.forEach((opt,idx)=>{
+     const btn=document.createElement('button');
+     btn.type='button';
+     btn.className='px-4 py-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border-2 border-slate-600 text-white font-bold text-xs sm:text-sm cursor-pointer transition-all';
+     btn.textContent=opt;
+     btn.onclick=()=>{
+       const right=idx===q.correctOption;
+       optsBox.querySelectorAll('button').forEach(x=>x.classList.remove('opt-correct','opt-wrong'));
+       btn.classList.add(right?'opt-correct':'opt-wrong');
+       if(right)sfx.revealAnswer();else sfx.wrongClose();
+     };
+     optsBox.appendChild(btn);
+   });
+ }else{
+   optsBox.classList.add('hidden');
+   optsBox.classList.remove('grid');
+ }
+
+ resetQuestionTimer();$('question-modal').classList.remove('hidden');toggleQuestionTimer()}
+
+function swapCurrentQuestion(){if(state.selectedCellIndex===null)return;const cell=state.board[state.selectedCellIndex],l=QUESTIONS_BANK[cell.letter];
+ if(l.length<=1){showToast('لا يوجد سؤال بديل لهذا الحرف');return}
+ sfx.selectCell();cell.questionIdx=(cell.questionIdx+1)%l.length;openQuestionModal(cell);showToast('تم استبدال السؤال بسؤال آخر لنفس الحرف')}
+
+function revealAnswer(){
+  sfx.revealAnswer();
+  $('btn-reveal-answer').classList.add('hidden');
+  $('answer-box').classList.remove('hidden');
+  const cell=state.board[state.selectedCellIndex];
+  const q=QUESTIONS_BANK[cell.letter][cell.questionIdx];
+  const optsBox=$('modal-options-container');
+  if(q.type==='صح وخطأ'){
+    const isTrue=q.a.startsWith('صحيح');
+    optsBox.querySelectorAll('button').forEach(btn=>{
+      const matches=(btn.textContent==='صحيح'&&isTrue)||(btn.textContent==='خطأ'&&!isTrue);
+      btn.classList.toggle('opt-correct',matches);
+    });
+  }else if(q.type==='اختياري'&&Array.isArray(q.options)){
+    optsBox.querySelectorAll('button').forEach((btn,idx)=>{
+      btn.classList.toggle('opt-correct',idx===q.correctOption);
+    });
+  }
+  stopQuestionTimer();
+}
+
+function closeQuestionModal(){sfx.wrongClose();stopQuestionTimer();$('question-modal').classList.add('hidden');state.selectedCellIndex=null;
+ state.suggestedTurn=state.suggestedTurn==='orange'?'green':'orange';updateTurnHighlight();renderBoard();showToast('لم تُحتسب الخلية، انتقل الدور للفريق الآخر')}
+
+function awardCell(team){
+ if(state.selectedCellIndex===null)return;stopQuestionTimer();
+ const i=state.selectedCellIndex,cell=state.board[i];state.history.push({index:i,previousOwner:cell.owner});
+ cell.owner=team;state.selectedCellIndex=null;$('question-modal').classList.add('hidden');
+ sfx.awardPoint();updateScoreboard();renderBoard(i);
+ state.suggestedTurn=team==='orange'?'green':'orange';updateTurnHighlight();
+ const p=checkWinningPath(team);if(p){handleVictory(team,p);return}
+ if(!state.board.some(c=>c.owner===null))showToast('اكتملت الخلايا دون مسار متصل! يمكن بدء لوحة جديدة')}
+
+/* المؤقت */
+function resetQuestionTimer(){stopQuestionTimer();state.timerSeconds=30;$('timer-display').textContent='30';$('btn-timer').classList.remove('border-rose-500','text-rose-400')}
+function stopQuestionTimer(){state.timerRunning=false;clearInterval(state.timerInterval)}
+function toggleQuestionTimer(){
+ if(state.timerRunning){stopQuestionTimer();return}
+ if(state.timerSeconds<=0)state.timerSeconds=30;state.timerRunning=true;
+ state.timerInterval=setInterval(()=>{state.timerSeconds--;$('timer-display').textContent=Math.max(state.timerSeconds,0);
+  if(state.timerSeconds<=5&&state.timerSeconds>0){sfx.tick();$('btn-timer').classList.add('border-rose-500','text-rose-400')}
+  if(state.timerSeconds<=0){stopQuestionTimer();sfx.wrongClose();showToast('انتهى وقت التفكير!')}},1000)}
+
+function undoLastMove(){if(!state.history.length||state.winner)return;const l=state.history.pop();state.board[l.index].owner=l.previousOwner;sfx.wrongClose();updateScoreboard();renderBoard();showToast('تم التراجع عن احتساب حرف ('+state.board[l.index].letter+')')}
+function closeEditCellModal(){state.editTargetIndex=null;$('edit-cell-modal').classList.add('hidden')}
+function clearSelectedClaimedCell(){if(state.editTargetIndex===null)return;const c=state.board[state.editTargetIndex];c.owner=null;state.editTargetIndex=null;$('edit-cell-modal').classList.add('hidden');sfx.wrongClose();updateScoreboard();renderBoard();showToast('تم تحرير خلية حرف ('+c.letter+')')}
+function confirmRestartBoard(){sfx.selectCell();$('confirm-restart-modal').classList.remove('hidden')}
+function closeConfirmRestartModal(){$('confirm-restart-modal').classList.add('hidden')}
+
+/* كشف المسار الفائز (بحث BFS) */
+function checkWinningPath(team){
+ const q=[],seen=new Set(),par=new Map(),H=team==='orange';
+ for(let k=0;k<5;k++){const i=H?k*5:k;if(state.board[i].owner===team){q.push(i);seen.add(i);par.set(i,null)}}
+ while(q.length){const cur=q.shift(),r=Math.floor(cur/5),c=cur%5;
+  if(H?c===4:r===4){const path=[];let x=cur;while(x!==null&&x!==undefined){path.push(x);x=par.get(x)}return path.reverse()}
+  for(const[nr,nc]of[[r-1,c],[r+1,c],[r,c-1],[r,c+1]]){if(nr>=0&&nr<5&&nc>=0&&nc<5){const n=nr*5+nc;if(!seen.has(n)&&state.board[n].owner===team){seen.add(n);par.set(n,cur);q.push(n)}}}}
+ return null}
+
+function handleVictory(team,path){
+ state.winner=team;state.winningPath=path;updateScoreboard();renderBoard();sfx.victoryFanfare();startConfetti(team);
+ $('final-orange-score').textContent=state.board.filter(c=>c.owner==='orange').length;$('final-green-score').textContent=state.board.filter(c=>c.owner==='green').length;
+ const o=team==='orange';
+ $('victory-card').className='tv-panel max-w-2xl w-full rounded-[2rem] p-6 sm:p-10 border-2 text-center space-y-6 screen-enter '+(o?'border-orange-400 shadow-[0_0_80px_rgba(31,162,255,.45)]':'border-emerald-400 shadow-[0_0_80px_rgba(155,77,255,.45)]');
+ $('winner-team-title').textContent='الفريق '+TN[team];$('winner-team-title').className='text-3xl sm:text-5xl font-black '+(o?'text-orange-300':'text-emerald-300');
+ $('winner-path-desc').textContent=o?`أتمّ توصيل ${path.length} خلايا متصلة أفقيًا من اليمين إلى اليسار!`:`أتمّ توصيل ${path.length} خلايا متصلة عموديًا من الأعلى إلى الأسفل!`;
+ const dist=state.distributions[state.selectedClass]||{blue:[],purple:[]};
+ const teamMembers=o?dist.blue:dist.purple;
+ $('winner-players-box').textContent=`فصل ${state.selectedClass}`+(teamMembers.length?` - ${teamMembers.join('، ')}`:'');
+ $('winner-players-box').className='rounded-2xl p-4 sm:p-5 border text-sm sm:text-lg font-black leading-relaxed '+(o?'border-sky-400/50 bg-sky-500/20 text-sky-100':'border-violet-400/50 bg-violet-500/20 text-violet-100');
+ setTimeout(()=>$('victory-overlay').classList.remove('hidden'),750)}
+function inspectWinningBoard(){$('victory-overlay').classList.add('hidden');$('inspect-banner').classList.remove('hidden')}
+
+let confettiId=null;
+function startConfetti(team){const cv=$('confetti-canvas');cv.classList.remove('hidden');const ctx=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+ const pal=team==='orange'?['#1fa2ff','#5bbcff','#a6d9ff','#c08bff','#ffffff']:['#9b4dff','#c08bff','#d8b8ff','#38aaff','#ffffff'];
+ const P=Array.from({length:130},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height-cv.height,w:Math.random()*10+6,h:Math.random()*6+4,color:pal[Math.floor(Math.random()*pal.length)],sy:Math.random()*3.5+2,sx:Math.random()*2-1,a:Math.random()*360,sp:Math.random()*8-4}));
+ function draw(){ctx.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.y+=p.sy;p.x+=p.sx;p.a+=p.sp;if(p.y>cv.height){p.y=-20;p.x=Math.random()*cv.width}ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a*Math.PI/180);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()});confettiId=requestAnimationFrame(draw)}
+ cancelAnimationFrame(confettiId);draw()}
+function stopConfetti(){cancelAnimationFrame(confettiId);$('confetti-canvas').classList.add('hidden')}
+addEventListener('resize',()=>{const c=$('confetti-canvas');if(!c.classList.contains('hidden')){c.width=innerWidth;c.height=innerHeight}});
+</script>
+</body>
+</html>
